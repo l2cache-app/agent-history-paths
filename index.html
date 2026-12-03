@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Where AI Coding Agents Store Session History (2026 Path Map) | L2Cache Open Source</title>
+  <meta name="description" content="Complete 2026 map of where AI coding agents store session history on macOS and Linux: Claude Code, Codex CLI, Cursor, GitHub Copilot, Grok, OpenCode, and Antigravity — plus a free Python inspector CLI."/>
+  <link rel="canonical" href="https://l2cache-app.github.io/agent-history-paths/"/>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Where AI Coding Agents Store Session History (2026 Path Map)",
+    "description": "On-disk paths, storage formats (JSONL vs SQLite), and a zero-dependency Python inspector for Claude Code, Codex, Cursor, Copilot, Grok, OpenCode, and Antigravity.",
+    "author": { "@type": "Organization", "name": "L2Cache", "url": "https://l2cache.app" }
+  }
+  </script>
+  <style>
+    :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3; --muted: #8b949e; --accent: #00c896; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 48px 20px 80px; }
+    h1 { font-size: 34px; line-height: 1.2; margin: 0 0 12px; }
+    h2 { font-size: 22px; margin: 36px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    p, li { color: var(--muted); font-size: 16px; }
+    strong { color: var(--text); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; background: rgba(0,200,150,0.12); color: #7ee7c7; padding: 2px 6px; border-radius: 4px; }
+    pre { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow-x: auto; }
+    pre code { background: none; padding: 0; color: var(--text); }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0 28px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: top; }
+    th { color: var(--text); background: #1c2128; }
+    .box { background: var(--card); border: 1px solid var(--accent); border-radius: 10px; padding: 20px; margin: 28px 0; }
+    .btn { display: inline-block; background: var(--accent); color: #041b13; font-weight: 700; padding: 10px 18px; border-radius: 8px; margin-right: 10px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Where AI Coding Agents Store Session History (2026 Path Map)</h1>
+    <p>Every terminal and IDE coding agent writes your prompts, tool calls, and diffs to a different local folder. Below is the complete on-disk map for macOS and Linux, plus a zero-dependency Python CLI (<a href="https://github.com/l2cache-app/agent-history-paths"><code>l2cache-app/agent-history-paths</code></a>) to inspect them.</p>
+
+    <h2>1. All 7 Coding Agent History Paths in One Table</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Agent</th>
+          <th>macOS / Linux Storage Path</th>
+          <th>Format &amp; Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Claude Code</strong></td>
+          <td><code>~/.claude/projects/&lt;project&gt;/&lt;session-id&gt;.jsonl</code></td>
+          <td>Per-project append-only JSONL; isolated per working directory.</td>
+        </tr>
+        <tr>
+          <td><strong>OpenAI Codex CLI</strong></td>
+          <td><code>~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl</code></td>
+          <td>Date-sharded rollout JSONL files.</td>
+        </tr>
+        <tr>
+          <td><strong>Cursor</strong></td>
+          <td><code>~/Library/Application Support/Cursor/User/workspaceStorage/*/state.vscdb</code></td>
+          <td>SQLite workspace state + agent transcripts under <code>~/.cursor/projects/</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>GitHub Copilot</strong></td>
+          <td><code>~/Library/Application Support/Code/User/workspaceStorage/*/chatSessions/</code></td>
+          <td>JSON files scoped by VS Code workspace hash.</td>
+        </tr>
+        <tr>
+          <td><strong>Grok CLI</strong></td>
+          <td><code>~/.grok/sessions/</code></td>
+          <td>JSONL / JSON session logs.</td>
+        </tr>
+        <tr>
+          <td><strong>OpenCode</strong></td>
+          <td><code>~/.local/share/opencode/opencode.db</code></td>
+          <td>Embedded SQLite database rather than flat transcript files.</td>
+        </tr>
+        <tr>
+          <td><strong>Google Antigravity</strong></td>
+          <td><code>~/.gemini/antigravity/brain/&lt;conversation-id&gt;/</code></td>
+          <td>Conversation transcripts + markdown artifacts.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>2. Inspect Your Local History Stores</h2>
+    <p>Clone or download <code>agent_history_paths.py</code> to see which agent stores exist on your machine, how many files they have, and their disk usage:</p>
+    <pre><code>git clone https://github.com/l2cache-app/agent-history-paths.git
+cd agent-history-paths
+python3 agent_history_paths.py --all</code></pre>
+
+    <h2>3. Search &amp; View Sessions Across All Projects</h2>
+    <p>Raw <code>grep</code> across nested JSONL and SQLite stores breaks down quickly once you have hundreds of sessions—and running <code>claude --resume</code> on an expired prompt cache can re-write 100k+ tokens at 1.25× cost.</p>
+
+    <div class="box">
+      <strong>GUI &amp; Web Tools for Coding Agent History:</strong>
+      <ul>
+        <li><a href="https://l2cache.app/en/tools/claude-session-viewer"><strong>Free In-Browser Session Viewer</strong></a> — Drag-and-drop <code>.jsonl</code> or <code>rollout-*.jsonl</code> files locally with zero uploads.</li>
+        <li><a href="https://l2cache.app/en/best-coding-session-viewer-apps"><strong>Best Coding Session Viewer Apps for Mac (2026)</strong></a> — Side-by-side comparison of L2Cache, CCAssist, Agent-Sessions, and Claudoscope.</li>
+        <li><a href="https://l2cache.app/en/l2cache-vs-agent-sessions"><strong>L2Cache vs Agent-Sessions</strong></a> &amp; <a href="https://l2cache.app/en/l2cache-vs-ccassist"><strong>L2Cache vs CCAssist</strong></a> — How unified developer memory (sessions + terminal history + clipboard OCR + Cold-Resume Guard) compares.</li>
+      </ul>
+      <a class="btn" href="https://l2cache.app/en/best-coding-session-viewer-apps">Compare Mac Session Apps →</a>
+      <a class="btn" href="https://l2cache.app/en/tools/claude-session-viewer">Open Free Web Viewer →</a>
+    </div>
+  </div>
+</body>
+</html>
